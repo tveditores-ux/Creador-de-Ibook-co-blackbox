@@ -3,224 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iBook Creator Pro - Crea Libros Digitales Interactivos</title>
+    <title>iBook Creator Pro - FUNCIONAL</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             height: 100vh;
             overflow: hidden;
         }
 
-        .app-container {
-            display: flex;
-            height: 100vh;
-        }
+        .app { display: flex; height: 100vh; }
 
-        /* Sidebar - Panel de Herramientas */
+        /* Sidebar */
         .sidebar {
-            width: 280px;
+            width: 260px;
             background: rgba(255,255,255,0.95);
             backdrop-filter: blur(20px);
             box-shadow: 2px 0 20px rgba(0,0,0,0.1);
             overflow-y: auto;
-            transition: all 0.3s ease;
-        }
-
-        .sidebar.collapsed {
-            width: 60px;
         }
 
         .sidebar-header {
             padding: 20px;
-            border-bottom: 1px solid #eee;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
+            text-align: center;
         }
 
-        .sidebar-header h2 {
-            font-size: 1.4em;
-            margin-bottom: 5px;
-        }
-
-        .toggle-btn {
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            padding: 8px;
-            border-radius: 50%;
-            cursor: pointer;
-            float: right;
-        }
-
-        .tool-section {
+        .tool-group {
             padding: 15px 20px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid #eee;
         }
 
-        .tool-section h3 {
-            font-size: 0.95em;
+        .tool-group h4 { 
+            margin-bottom: 12px; 
             color: #555;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .tool-btn {
+            display: block;
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             margin-bottom: 8px;
             background: white;
-            border: 2px solid #e0e0e0;
+            border: 2px solid #e9ecef;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            transition: all 0.2s;
+            text-align: left;
             font-size: 14px;
         }
 
-        .tool-btn:hover, .tool-btn.active {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border-color: #667eea;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        .tool-btn:hover {
+            border-color: var(--primary);
+            background: #f8f9ff;
+            transform: translateX(4px);
         }
 
-        /* Canvas Area */
-        .main-area {
+        .tool-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Main Editor */
+        .editor {
             flex: 1;
             display: flex;
             flex-direction: column;
-            position: relative;
         }
 
-        .top-bar {
+        .toolbar {
             background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(20px);
             padding: 15px 25px;
             border-bottom: 1px solid #eee;
             display: flex;
-            gap: 15px;
+            gap: 12px;
             align-items: center;
         }
 
-        .preview-container {
-            flex: 1;
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
             display: flex;
-            justify-content: center;
             align-items: center;
-            background: #f8f9ff;
-            position: relative;
-            overflow: hidden;
+            gap: 6px;
         }
 
-        .book-preview {
-            width: 80%;
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        .preview-area {
+            flex: 1;
+            padding: 30px;
+            overflow: auto;
+            background: #f8f9fa;
+        }
+
+        .book-container {
             max-width: 900px;
-            height: 70%;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.5s ease;
+            margin: 0 auto;
+            perspective: 2000px;
         }
 
-        .book-preview.turning {
-            transform: rotateY(-20deg);
+        .book {
+            position: relative;
+            height: 600px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.2);
+            overflow: hidden;
         }
 
         .page {
             position: absolute;
             width: 50%;
             height: 100%;
-            background: white;
-            border-radius: 12px 0 0 12px;
-            padding: 40px;
+            padding: 50px;
             overflow-y: auto;
-            box-shadow: inset -2px 0 10px rgba(0,0,0,0.1);
-            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: white;
         }
 
-        .page.right {
-            left: 50%;
-            border-radius: 0 12px 12px 0;
-            box-shadow: inset 2px 0 10px rgba(0,0,0,0.1);
-        }
+        .page-left { left: 0; border-right: 2px solid #f0f0f0; }
+        .page-right { left: 50%; }
 
-        .page-content {
-            min-height: 100%;
+        .page-content { 
+            min-height: 100%; 
             color: #333;
             line-height: 1.7;
         }
 
         .page-number {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
+            bottom: 25px;
+            right: 25px;
             color: #999;
-            font-size: 0.9em;
+            font-size: 14px;
         }
 
-        /* Elementos interactivos */
-        .media-element {
-            margin: 20px 0;
-            padding: 15px;
+        /* Editable Elements */
+        .editable {
+            min-height: 40px;
+            padding: 12px;
+            border: 2px dashed transparent;
             border-radius: 8px;
-            background: #f0f8ff;
-            border-left: 4px solid #667eea;
+            margin: 15px 0;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s;
+            position: relative;
         }
 
-        .media-element:hover {
-            transform: scale(1.02);
-            box-shadow: 0 5px 20px rgba(102,126,234,0.2);
+        .editable:hover {
+            border-color: var(--primary);
+            background: rgba(102,126,234,0.05);
         }
 
-        .video-placeholder {
-            width: 100%;
+        .editable.selected {
+            border-color: var(--primary);
+            background: rgba(102,126,234,0.1);
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+        }
+
+        .media-placeholder {
             height: 200px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #e3f2fd, #bbdefb);
             border-radius: 8px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 1.2em;
-        }
-
-        .image-placeholder {
-            width: 100%;
-            height: 250px;
-            background: linear-gradient(45deg, #ff9a9e, #fecfef);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #666;
-            font-size: 1.1em;
+            color: #1976d2;
+            gap: 10px;
+            font-size: 14px;
         }
 
         /* Modal */
         .modal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
+            inset: 0;
+            background: rgba(0,0,0,0.7);
             display: none;
             align-items: center;
             justify-content: center;
@@ -230,253 +213,281 @@
         .modal-content {
             background: white;
             padding: 30px;
-            border-radius: 16px;
+            border-radius: 12px;
             max-width: 500px;
             width: 90%;
             max-height: 80vh;
             overflow-y: auto;
         }
 
-        /* Export Panel */
-        .export-panel {
-            position: fixed;
-            right: -400px;
-            top: 0;
-            width: 400px;
-            height: 100vh;
-            background: rgba(255,255,255,0.98);
-            backdrop-filter: blur(20px);
-            box-shadow: -2px 0 30px rgba(0,0,0,0.1);
-            transition: right 0.3s ease;
-            z-index: 999;
-        }
-
-        .export-panel.open {
-            right: 0;
-        }
-
-        .status-bar {
+        .status {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
             background: rgba(0,0,0,0.9);
             color: white;
-            padding: 15px 25px;
+            padding: 12px 25px;
             font-size: 14px;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                position: fixed;
-                left: -280px;
-                z-index: 1001;
-                height: 100vh;
-            }
-            .sidebar.mobile-open {
-                left: 0;
-            }
         }
     </style>
 </head>
 <body>
-    <!-- Sidebar -->
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h2><i class="fas fa-book"></i> iBook Creator</h2>
-            <button class="toggle-btn" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-book-open"></i> iBook Pro</h3>
+                <p style="opacity: 0.9; font-size: 13px;">Crea libros digitales</p>
+            </div>
+
+            <div class="tool-group">
+                <h4><i class="fas fa-layer-group"></i> Páginas</h4>
+                <button class="tool-btn active" data-action="add-page"><i class="fas fa-plus"></i> Nueva Página</button>
+                <button class="tool-btn" data-action="prev-page"><i class="fas fa-chevron-left"></i> Anterior</button>
+                <button class="tool-btn" data-action="next-page"><i class="fas fa-chevron-right"></i> Siguiente</button>
+            </div>
+
+            <div class="tool-group">
+                <h4><i class="fas fa-edit"></i> Contenido</h4>
+                <button class="tool-btn" data-action="add-title"><i class="fas fa-heading"></i> Título</button>
+                <button class="tool-btn" data-action="add-text"><i class="fas fa-paragraph"></i> Texto</button>
+                <button class="tool-btn" data-action="add-image"><i class="fas fa-image"></i> Imagen</button>
+                <button class="tool-btn" data-action="add-video"><i class="fas fa-video"></i> Video</button>
+            </div>
+
+            <div class="tool-group">
+                <h4><i class="fas fa-download"></i> Exportar</h4>
+                <button class="tool-btn" data-action="export-html"><i class="fas fa-file-code"></i> HTML5</button>
+                <button class="tool-btn" data-action="export-pdf"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="tool-btn" data-action="export-flipbook"><i class="fas fa-book"></i> Flipbook</button>
+            </div>
         </div>
 
-        <div class="tool-section">
-            <h3><i class="fas fa-plus"></i> Páginas</h3>
-            <button class="tool-btn" data-action="add-page"><i class="fas fa-plus-circle"></i> Nueva Página</button>
-            <button class="tool-btn" data-action="duplicate-page"><i class="fas fa-copy"></i> Duplicar</button>
-            <button class="tool-btn" data-action="delete-page"><i class="fas fa-trash"></i> Eliminar</button>
-        </div>
+        <!-- Editor -->
+        <div class="editor">
+            <div class="toolbar">
+                <button class="btn btn-primary" data-action="preview" id="previewBtn">
+                    <i class="fas fa-eye"></i> Previsualizar
+                </button>
+                <button class="btn btn-success" data-action="save" id="saveBtn">
+                    <i class="fas fa-save"></i> Guardar
+                </button>
+                <div style="margin-left: auto;">
+                    Página <span id="pageCounter">1/1</span>
+                </div>
+            </div>
 
-        <div class="tool-section">
-            <h3><i class="fas fa-font"></i> Texto</h3>
-            <button class="tool-btn" data-action="add-text"><i class="fas fa-text-width"></i> Título</button>
-            <button class="tool-btn" data-action="add-paragraph"><i class="fas fa-paragraph"></i> Párrafo</button>
-            <button class="tool-btn" data-action="add-quote"><i class="fas fa-quote-left"></i> Cita</button>
-        </div>
-
-        <div class="tool-section">
-            <h3><i class="fas fa-image"></i> Multimedia</h3>
-            <button class="tool-btn" data-action="add-image"><i class="fas fa-image"></i> Imagen</button>
-            <button class="tool-btn" data-action="add-video"><i class="fas fa-video"></i> Video</button>
-            <button class="tool-btn" data-action="add-audio"><i class="fas fa-music"></i> Audio</button>
-        </div>
-
-        <div class="tool-section">
-            <h3><i class="fas fa-shapes"></i> Elementos</h3>
-            <button class="tool-btn" data-action="add-button"><i class="fas fa-mouse-pointer"></i> Botón</button>
-            <button class="tool-btn" data-action="add-shape"><i class="fas fa-shapes"></i> Formas</button>
-            <button class="tool-btn" data-action="add-link"><i class="fas fa-link"></i> Hipervínculo</button>
-        </div>
-
-        <div class="tool-section">
-            <h3><i class="fas fa-magic"></i> Efectos</h3>
-            <button class="tool-btn" data-action="add-animation"><i class="fas fa-magic"></i> Animación</button>
-            <button class="tool-btn" data-action="add-transition"><i class="fas fa-exchange-alt"></i> Transición</button>
-        </div>
-    </div>
-
-    <!-- Main Area -->
-    <div class="main-area">
-        <div class="top-bar">
-            <button class="tool-btn" style="width:auto;padding:10px 20px;" data-action="preview">
-                <i class="fas fa-eye"></i> Vista Previa
-            </button>
-            <button class="tool-btn" style="width:auto;padding:10px 20px;background:linear-gradient(135deg,#28a745,#20c997);" data-action="export">
-                <i class="fas fa-download"></i> Exportar iBook
-            </button>
-            <span style="margin-left:auto;font-weight:500;">Página <span id="currentPage">1</span> de <span id="totalPages">1</span></span>
-        </div>
-
-        <div class="preview-container">
-            <div class="book-preview" id="bookPreview">
-                <div class="page active" data-page="1">
-                    <div class="page-content">
-                        <h1>¡Bienvenido a tu iBook!</h1>
-                        <p>Arrastra elementos desde la barra lateral o haz clic en las herramientas para empezar a crear tu libro digital interactivo.</p>
-                        <div style="margin:30px 0;">
-                            <i class="fas fa-rocket" style="font-size:4em;color:#667eea;"></i>
-                        </div>
-                        <p><strong>Funcionalidades incluidas:</strong></p>
-                        <ul style="margin:20px 0;">
-                            <li>✨ Páginas ilimitadas con volteo 3D</li>
-                            <li>🎥 Videos y audio interactivos</li>
-                            <li>📱 Totalmente responsive</li>
-                            <li>📤 Exportación HTML5/PDF</li>
-                        </ul>
+            <div class="preview-area">
+                <div class="book-container">
+                    <div class="book" id="book">
+                        <!-- Páginas se generan dinámicamente -->
                     </div>
-                    <div class="page-number">1</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Export Panel -->
-    <div class="export-panel" id="exportPanel">
-        <div style="padding:25px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;">
-            <h3 style="margin-bottom:10px;"><i class="fas fa-download"></i> Exportar iBook</h3>
-            <button class="tool-btn" style="background:white;color:#667eea;width:auto;margin-left:auto;display:block;" id="closeExport">
-                <i class="fas fa-times"></i> Cerrar
-            </button>
-        </div>
-        <div style="padding:25px;">
-            <div style="margin-bottom:20px;">
-                <label>Formato:</label>
-                <select id="exportFormat" style="width:100%;padding:12px;border-radius:8px;border:2px solid #e0e0e0;">
-                    <option value="html5">HTML5 Interactivo (Web)</option>
-                    <option value="pdf">PDF Estático</option>
-                    <option value="flipbook">Flipbook Animado</option>
-                </select>
-            </div>
-            <button class="tool-btn" style="background:linear-gradient(135deg,#28a745,#20c997);color:white;font-size:16px;padding:15px;" id="downloadBook">
-                <i class="fas fa-file-download"></i> Descargar iBook
-            </button>
-            <div style="margin-top:30px;padding:15px;background:#f8f9ff;border-radius:8px;">
-                <strong>Tamaño estimado:</strong> <span id="fileSize">2.5 MB</span><br>
-                <strong>Páginas:</strong> <span id="exportPages">1</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status Bar -->
-    <div class="status-bar">
-        Listo para crear tu iBook interactivo | <strong>Archivo: Nuevo Proyecto</strong> | Guardado automáticamente cada 30s
-    </div>
-
-    <!-- Modal para carga de archivos -->
+    <!-- Modal de carga de archivos -->
     <div class="modal" id="fileModal">
         <div class="modal-content">
-            <h3><i class="fas fa-cloud-upload-alt"></i> Subir Multimedia</h3>
-            <input type="file" id="fileInput" accept="image/*,video/*,audio/*" multiple style="width:100%;padding:15px;margin:20px 0;border:2px dashed #667eea;border-radius:8px;">
-            <div style="text-align:right;">
-                <button class="tool-btn" style="background:#6c757d;color:white;" id="closeModal">Cancelar</button>
-                <button class="tool-btn" style="background:#28a745;color:white;" id="confirmUpload">Insertar</button>
+            <h3 id="modalTitle">Subir archivo</h3>
+            <input type="file" id="fileInput" accept="image/*,video/*" style="width:100%;padding:15px;margin:20px 0;border:2px dashed var(--primary);border-radius:8px;">
+            <div style="text-align:right;gap:10px;display:flex;justify-content:flex-end;">
+                <button class="btn btn-danger" id="cancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="insertBtn">Insertar</button>
             </div>
         </div>
     </div>
+
+    <!-- Status -->
+    <div class="status" id="status">iBook Creator Pro - Listo</div>
 
     <script>
         class IBookCreator {
             constructor() {
-                this.pages = [this.createDefaultPageContent()];
-                this.currentPage = 0;
+                this.pages = [{ content: '<h1>Tu iBook</h1><p>Empieza a crear tu libro digital interactivo...</p>' }];
+                this.currentPageIndex = 0;
                 this.selectedElement = null;
                 this.init();
             }
 
             init() {
+                this.renderBook();
                 this.bindEvents();
-                this.updatePageCounter();
-                this.autoSave();
+                this.updateStatus('¡Listo para crear tu iBook!');
             }
 
             bindEvents() {
-                // Sidebar tools
-                document.querySelectorAll('.tool-btn[data-action]').forEach(btn => {
-                    btn.addEventListener('click', (e) => this.handleToolAction(e.target.dataset.action));
+                // Tool buttons
+                document.querySelectorAll('.tool-btn[data-action], .btn[data-action]').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.handleAction(e.target.dataset.action));
                 });
 
-                // Navigation
-                document.getElementById('toggleSidebar').addEventListener('click', () => {
-                    document.getElementById('sidebar').classList.toggle('collapsed');
-                });
+                // File modal
+                document.getElementById('cancelBtn').onclick = () => this.hideModal();
+                document.getElementById('insertBtn').onclick = () => this.insertFile();
+                document.getElementById('fileInput').onchange = (e) => this.handleFileSelect(e);
 
-                // Export
-                document.querySelector('[data-action="export"]').addEventListener('click', () => {
-                    document.getElementById('exportPanel').classList.add('open');
-                });
-
-                document.getElementById('closeExport').addEventListener('click', () => {
-                    document.getElementById('exportPanel').classList.remove('open');
-                });
-
-                document.getElementById('downloadBook').addEventListener('click', () => this.exportBook());
-
-                // File upload
-                document.getElementById('fileInput').addEventListener('change', (e) => this.handleFileUpload(e));
+                // Book interaction
+                document.getElementById('book').onclick = (e) => this.selectElement(e.target.closest('.editable'));
             }
 
-            handleToolAction(action) {
-                const currentPage = document.querySelector('.page.active');
+            handleAction(action) {
                 switch(action) {
-                    case 'add-page':
-                        this.addPage();
-                        break;
-                    case 'add-text':
-                        this.addTextElement(currentPage);
-                        break;
-                    case 'add-image':
-                        this.showFileModal('image');
-                        break;
-                    case 'add-video':
-                        this.showFileModal('video');
-                        break;
-                    case 'add-button':
-                        this.addButtonElement(currentPage);
-                        break;
+                    case 'add-page': this.addPage(); break;
+                    case 'add-title': this.addTitle(); break;
+                    case 'add-text': this.addText(); break;
+                    case 'add-image': this.showFileModal('Imagen'); break;
+                    case 'add-video': this.showFileModal('Video'); break;
+                    case 'prev-page': this.prevPage(); break;
+                    case 'next-page': this.nextPage(); break;
+                    case 'export-html': this.exportHTML(); break;
+                    case 'export-pdf': this.exportPDF(); break;
+                    case 'export-flipbook': this.exportFlipbook(); break;
+                    case 'preview': this.togglePreview(); break;
+                    case 'save': this.saveProject(); break;
                 }
             }
 
-            addPage() {
-                this.pages.push(this.createDefaultPageContent());
-                this.renderPages();
-                this.currentPage = this.pages.length - 1;
+            renderBook() {
+                const book = document.getElementById('book');
+                book.innerHTML = '';
+                
+                this.pages.forEach((pageData, index) => {
+                    const page = document.createElement('div');
+                    page.className = `page ${index % 2 === 0 ? 'page-left' : 'page-right'}`;
+                    page.dataset.page = index;
+                    page.classList.toggle('active', index === this.currentPageIndex);
+                    page.innerHTML = `
+                        <div class="page-content">${pageData.content}</div>
+                        <div class="page-number">${index + 1}</div>
+                    `;
+                    book.appendChild(page);
+                });
+
                 this.updatePageCounter();
             }
 
-            createDefaultPageContent() {
-                return {
-                    title: `Página ${this.pages?.length + 1 || 1}`,
-                    content: '<p>Nueva página creada. Agrega texto, imágenes y multimedia aquí.</p>'
-                };
+            addPage() {
+                this.pages.push({ content: '<h2>Nueva Página</h2><p>Contenido aquí...</p>' });
+                this.renderBook();
+                this.updateStatus('Página añadida');
             }
 
-            addTextElement(page) {
-                const text = prompt('Introduce el texto:') || 'Nuevo texto';
-                const div = document.createElement
+            addTitle() {
+                const title = prompt('Título:') || 'Nuevo Título';
+                const element = `<div class="editable" contenteditable="true"><h2>${title}</h2></div>`;
+                this.insertContent(element);
+            }
+
+            addText() {
+                const text = prompt('Texto:') || 'Nuevo párrafo...';
+                const element = `<div class="editable" contenteditable="true"><p>${text}</p></div>`;
+                this.insertContent(element);
+            }
+
+            insertContent(html) {
+                const activePage = document.querySelector('.page.active .page-content');
+                activePage.insertAdjacentHTML('beforeend', html);
+                this.renderBook(); // Re-render para mantener estado
+                this.updateStatus('Elemento añadido');
+            }
+
+            showFileModal(type) {
+                document.getElementById('modalTitle').textContent = `Subir ${type}`;
+                document.getElementById('fileInput').accept = type === 'Imagen' ? 'image/*' : 'video/*';
+                document.getElementById('fileModal').style.display = 'flex';
+            }
+
+            hideModal() {
+                document.getElementById('fileModal').style.display = 'none';
+            }
+
+            handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const element = file.type.startsWith('image/') 
+                            ? `<div class="editable media-placeholder"><img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:8px;"><div>Imagen cargada</div></div>`
+                            : `<div class="editable media-placeholder"><video src="${e.target.result}" controls style="max-width:100%;max-height:200px;border-radius:8px;"><div>Video cargado</div></video></div>`;
+                        this.insertContent(element);
+                        this.hideModal();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            insertFile() {
+                // Handled by file input change
+            }
+
+            prevPage() {
+                if (this.currentPageIndex > 0) {
+                    this.currentPageIndex--;
+                    this.renderBook();
+                }
+            }
+
+            nextPage() {
+                if (this.currentPageIndex < this.pages.length - 1) {
+                    this.currentPageIndex++;
+                    this.renderBook();
+                }
+            }
+
+            updatePageCounter() {
+                document.getElementById('pageCounter').textContent = `${this.currentPageIndex + 1}/${this.pages.length}`;
+            }
+
+            selectElement(element) {
+                document.querySelectorAll('.editable').forEach(el => el.classList.remove('selected'));
+                if (element) {
+                    element.classList.add('selected');
+                    this.selectedElement = element;
+                }
+            }
+
+            async exportHTML() {
+                this.updateStatus('Generando HTML5...');
+                const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>${document.title}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 40px; background: #f8f9fa; }
+        .book { max-width: 900px; margin: 0 auto; perspective: 2000px; }
+        .page { position: relative; width: 100%; height: 800px; background: white; margin-bottom: 30px; padding: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        ${document.querySelector('style').textContent}
+    </style>
+</head>
+<body>
+    <div class="book">
+        ${this.pages.map((page, i) => `<div class="page">${page.content}<div style="position:absolute;bottom:25px;right:25px;color:#999;">Página ${i+1}</div></div>`).join('')}
+    </div>
+</body>
+</html>`;
+                
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'mi-ibook.html';
+                a.click();
+                URL.revokeObjectURL(url);
+                this.updateStatus('¡iBook HTML5 exportado!');
+            }
+
+            async exportPDF() {
+                this.updateStatus('Generando PDF...');
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                for (let i = 0; i < this.pages.length; i++) {
+                    if (i > 0) doc.addPage();
+                    const pageElement = document.createElement('div');
+                    pageElement.innerHTML = this.pages[i].content;
+                    pageElement.style.position = 'absolute';
+                    pageElement.style.left = '-10000
